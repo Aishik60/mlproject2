@@ -1,0 +1,23 @@
+# Seconds-long end-to-end run on the synthetic dataset (CI and quick checks).
+#   python -m fashionrec.synthetic data/synthetic
+#   fashionrec run --config configs/smoke_test.yaml --no-pretrained
+data:
+  root: data/synthetic
+  image_size: 32
+  min_items_per_class: 5
+  num_workers: 2
+  cache_dir: artifacts/smoke/cache
+
+model:
+  base_channels: 8
+  latent_dim: 32
+
+train:
+  epochs: 3
+  batch_size: 32
+  patience: 2
+
+retrieval:
+  k: 5
+
+output_dir: artifacts/smoke
