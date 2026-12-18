@@ -1,7 +1,7 @@
 # Full-resolution dataset ("Fashion Product Images Dataset", ~25 GB, 1800x2400 px)
 # on a GPU, e.g. a Kaggle notebook with the dataset attached as input.
 data:
-  root: /kaggle/input/fashion-product-images-dataset   # styles.csv is found automatically
+  root: /kaggle/input   # attach only the full dataset; styles.csv is found automatically
   image_size: 128
   num_workers: 4
   cache_dir: /kaggle/working/cache
