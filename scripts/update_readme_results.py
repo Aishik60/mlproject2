@@ -3,6 +3,7 @@
 After a full run (``fashionrec run`` or the walkthrough notebook):
 
     python scripts/update_readme_results.py --artifacts artifacts
+    python scripts/update_readme_results.py --artifacts results_bundle.zip   # from Kaggle
 
 It copies the key figures into ``assets/`` and rewrites the block between
 ``<!-- RESULTS:START -->`` and ``<!-- RESULTS:END -->`` in README.md.
@@ -14,10 +15,12 @@ import argparse
 import json
 import re
 import shutil
+import tempfile
+import zipfile
 from pathlib import Path
 
 FIGURES = [
-    ("method_comparison.png", "mAP@10 by method"),
+    ("method_comparison.png", "Retrieval quality by method"),
     ("recommendations_autoencoder.png", "Autoencoder recommendations"),
     ("recommendations_pretrained.png", "ResNet-50 recommendations"),
     ("reconstructions.png", "Autoencoder reconstructions"),
@@ -53,7 +56,9 @@ def build_block(artifacts: Path, assets: Path) -> str:
     for name, alt in images:
         lines += [f"![{alt}](assets/{name})", ""]
     k = report["k"]
-    lines.append(f"*Every metric is averaged over {report['n_queries']:,} held-out queries; top-{k} lists.*")
+    lines.append(
+        f"*Every metric is averaged over {report['n_queries']:,} held-out queries; top-{k} lists.*"
+    )
     return "\n".join(lines)
 
 
@@ -66,7 +71,13 @@ def main() -> None:
 
     readme = Path(a.readme)
     text = readme.read_text()
-    block = build_block(Path(a.artifacts), Path(a.assets))
+    artifacts = Path(a.artifacts)
+    with tempfile.TemporaryDirectory() as tmp:
+        if artifacts.suffix == ".zip":  # results_bundle.zip from the Kaggle notebook
+            with zipfile.ZipFile(artifacts) as z:
+                z.extractall(tmp)
+            artifacts = Path(tmp)
+        block = build_block(artifacts, Path(a.assets))
     pattern = re.compile(r"(<!-- RESULTS:START -->\n).*?(\n<!-- RESULTS:END -->)", re.S)
     if not pattern.search(text):
         raise SystemExit("README.md has no <!-- RESULTS:START --> ... <!-- RESULTS:END --> block")
