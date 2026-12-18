@@ -186,11 +186,14 @@ def plot_training_curves(history: list[dict], save_path: str | Path | None = Non
     ax.plot(
         h["epoch"], h["val_loss"], color=SERIES[1], marker="o", markersize=4, label="validation"
     )
-    for col in ("train_loss", "val_loss"):
+    # End-of-line value labels: nudge the higher one up and the lower one down so
+    # they never collide when the two curves finish close together.
+    upper = "train_loss" if h["train_loss"].iloc[-1] >= h["val_loss"].iloc[-1] else "val_loss"
+    for col, name in (("train_loss", "train"), ("val_loss", "val")):
         ax.annotate(
-            f"{h[col].iloc[-1]:.4f}",
+            f"{name} {h[col].iloc[-1]:.4f}",
             (h["epoch"].iloc[-1], h[col].iloc[-1]),
-            xytext=(6, 0),
+            xytext=(6, 7 if col == upper else -7),
             textcoords="offset points",
             va="center",
             fontsize=9,
