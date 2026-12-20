@@ -1,0 +1,46 @@
+# Default experiment: "Fashion Product Images (Small)" (~44k products, 60x80 px photos).
+# Runs on a laptop CPU in a few hours, or in minutes on a free Kaggle/Colab GPU.
+data:
+  root: data/fashion-product-images-small   # created by scripts/download_data.py
+  image_size: 64
+  min_items_per_class: 10
+  max_items: null
+  val_fraction: 0.1
+  test_fraction: 0.1
+  cache_dir: artifacts/cache
+  num_workers: 4
+
+model:
+  base_channels: 32
+  latent_dim: 256
+  use_latent_gate: true
+  upsample: nearest
+
+train:
+  epochs: 15
+  batch_size: 128
+  lr: 0.002
+  weight_decay: 0.00001
+  noise_std: 0.0
+  hflip: true
+  grad_clip: 1.0
+  patience: 4
+  amp: true
+
+pretrained:
+  arch: resnet50
+  image_size: 224
+  source_size: 96
+  batch_size: 64
+
+retrieval:
+  k: 10
+  relevance_column: articleType
+  metadata_columns: [gender, baseColour, season, usage]
+  hybrid_alpha: 0.8
+  center_embeddings: true
+  max_queries: null
+
+output_dir: artifacts
+seed: 42
+device: auto
